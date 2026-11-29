@@ -22,7 +22,7 @@ function list(req, page, mode) {
     .from("technical_evaluations")
     .select(summaryFields)
     .eq("user_id", req.supabaseUser.id);
-  if (mode) query = query.eq("mode", mode);
+  query = query.eq("mode", mode || "concurso");
   return query
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })

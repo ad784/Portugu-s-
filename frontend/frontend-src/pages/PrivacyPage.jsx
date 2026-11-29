@@ -53,7 +53,7 @@ export default function PrivacyPage() {
           <h2>{"Armazenamento e acesso"}</h2>
           <p>
             {
-              "As redações e seus resultados ficam armazenados no Supabase. Em ENADE e concursos, também guardamos o enunciado, a referência informada, os critérios e a resposta com a avaliação técnica. Esses textos são enviados à IA para a correção autorizada. O histórico é restrito ao usuário autenticado; fotos usam bucket privado e não são públicas."
+              "As redações e seus resultados ficam armazenados no Supabase. Dados já salvos na conta podem ser incluídos na exportação solicitada pelo perfil e só ficam acessíveis ao usuário autenticado. Fotos usam bucket privado e não são públicas."
             }
           </p>
         </section>

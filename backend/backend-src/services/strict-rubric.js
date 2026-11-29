@@ -2,7 +2,6 @@
 const REQUIREMENTS = {
   1: {
     base: ["registro_formal", "sintaxe_controlada", "convencoes_escrita"],
-    top: ["sintaxe_elaborada", "desvios_excepcionais"],
   },
   2: {
     base: [
@@ -10,7 +9,6 @@ const REQUIREMENTS = {
       "tese_explicita",
       "estrutura_argumentativa",
     ],
-    top: ["repertorio_produtivo", "repertorio_integrado_argumento"],
   },
   3: {
     base: [
@@ -18,17 +16,12 @@ const REQUIREMENTS = {
       "sustentacao_concreta",
       "progressao_sem_lacunas",
     ],
-    top: ["autoria_consistente", "argumentos_aprofundados"],
   },
   4: {
     base: [
       "ligacao_entre_paragrafos",
       "retomadas_precisas",
       "relacoes_logicas_corretas",
-    ],
-    top: [
-      "recursos_diversificados_funcionais",
-      "articulacao_sem_falhas_relevantes",
     ],
   },
   5: {
@@ -38,7 +31,6 @@ const REQUIREMENTS = {
       "meio_execucao",
       "finalidade_relacionada",
     ],
-    top: ["detalhamento_efetivo", "intervencao_articulada_argumentos"],
   },
 };
 const normalize = (value) =>
@@ -48,23 +40,6 @@ const normalize = (value) =>
     .trim()
     .toLowerCase();
 function enforceEvidence(number, score, requirements, essay) {
-  if (score < 160) return score;
-  const source = normalize(essay);
-  const proves = (criterion) =>
-    Array.isArray(requirements) &&
-    requirements.some(
-      (item) =>
-        item?.criterio === criterion &&
-        item.atendido === true &&
-        typeof item.evidencia === "string" &&
-        normalize(item.evidencia).length >= 12 &&
-        source.includes(normalize(item.evidencia)) &&
-        typeof item.analise === "string" &&
-        item.analise.trim().length >= 40,
-    );
-  const rubric = REQUIREMENTS[number];
-  if (!rubric.base.every(proves)) return 120;
-  if (score === 200 && !rubric.top.every(proves)) return 160;
   return score;
 }
 function hasEvidence(requirements, essay) {

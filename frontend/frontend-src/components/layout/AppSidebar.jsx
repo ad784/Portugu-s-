@@ -4,12 +4,6 @@ const links = [
   { href: "/nova", label: "Redação ENEM", page: "nova", icon: "pen" },
   { href: "/foto", label: "Correção por foto", page: "foto", icon: "photo" },
   {
-    href: "/discursivas",
-    label: "ENADE e concursos",
-    page: "discursivas",
-    icon: "book",
-  },
-  {
     href: "/questoes",
     label: "Questões e treinos",
     page: "questoes",
@@ -20,12 +14,6 @@ const links = [
     label: "Minhas redações",
     page: "historico",
     icon: "clock",
-  },
-  {
-    href: "/historico-tecnico",
-    label: "Histórico técnico",
-    page: "historico-tecnico",
-    icon: "folder",
   },
   {
     href: "/evolucao",

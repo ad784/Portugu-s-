@@ -29,7 +29,7 @@ function createTechnicalController({
       !Number.isSafeInteger(page) ||
       page < 0 ||
       page > 10000 ||
-      !["", "enade", "concurso"].includes(mode)
+      !["", "concurso"].includes(mode)
     )
       return res.status(400).json({ erro: "Filtro de histórico inválido." });
     if (req.isLocalDemo) return res.json({ records: [], hasMore: false });
@@ -55,7 +55,7 @@ function createTechnicalController({
     try {
       const { data, error } = await repository.findById(req, req.params.id);
       if (error) throw error;
-      if (!data)
+      if (!data || data.mode !== "concurso")
         return res
           .status(404)
           .json({ erro: "Esta avaliação não foi encontrada na sua conta." });

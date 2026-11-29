@@ -6,7 +6,7 @@ const {
 
 const NOTAS_ENEM = new Set([0, 40, 80, 120, 160, 200]);
 const { consistentScore } = require("../services/score-consistency");
-const { REQUIREMENTS, enforceEvidence } = require("../services/strict-rubric");
+const { REQUIREMENTS } = require("../services/strict-rubric");
 function correctionResponseFormat(model) {
   return [
     "openai/gpt-oss-120b",
@@ -117,7 +117,7 @@ function numeroDaCompetencia(item, index) {
   return label ? Number(label) : index + 1;
 }
 
-function normalizarCorrecao(correcao, texto, { strictHighEvidence = false } = {}) {
+function normalizarCorrecao(correcao, texto) {
   const recebidas = Array.isArray(correcao.competencias)
     ? correcao.competencias
     : [];
@@ -144,14 +144,27 @@ function normalizarCorrecao(correcao, texto, { strictHighEvidence = false } = {}
     const requirements = Array.isArray(item.requisitos)
       ? Object.assign([...item.requisitos], { comment: textoComentario })
       : item.requisitos;
-    const evidenceScore = strictHighEvidence && [1, 2, 4].includes(numero)
-      ? enforceEvidence(numero, notaBase, item.requisitos, texto)
-      : notaBase;
-    const checked = consistentScore(numero, evidenceScore, requirements, texto);
+    const checked = consistentScore(numero, notaBase, requirements, texto);
+    const normalizeEvidence = (value) =>
+      String(value || "")
+        .normalize("NFC")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLocaleLowerCase("pt-BR");
+    const source = normalizeEvidence(texto);
+    const observed = Array.isArray(item.requisitos)
+      ? item.requisitos.find((requirement) => {
+          const quote = normalizeEvidence(requirement?.evidencia);
+          return quote.length >= 8 && source.includes(quote);
+        })
+      : null;
+    const evidenceNote = observed
+      ? `\nTrecho observado: “${String(observed.evidencia).trim().slice(0, 240)}” — ${String(observed.analise || "").trim().slice(0, 260)}`
+      : "";
     return {
       competencia: numero,
       nota: checked.score,
-      comentario: checked.comment || textoComentario,
+      comentario: `${checked.comment || textoComentario}${evidenceNote}`,
     };
   });
 
@@ -190,8 +203,7 @@ function createTextCorrectionController({
     parseJsonObject,
     isCompleteCorrection: (correcao, texto) =>
       isCompleteCorrection(correcao, texto, true),
-    normalizarCorrecao: (correcao, texto) =>
-      normalizarCorrecao(correcao, texto, { strictHighEvidence: true }),
+    normalizarCorrecao,
     correctionResponseFormat,
   });
 }

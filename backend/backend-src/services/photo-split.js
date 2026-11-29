@@ -82,7 +82,7 @@ async function analyzeSplitPhoto({
   const evaluate = require("./text-evaluation").createTextEvaluator({
     apiKey,
     fetchImpl,
-    model: process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b",
+    model,
     parseJsonObject: controller.parseJsonObject,
     isCompleteCorrection: controller.isCompleteCorrection,
     normalizarCorrecao: controller.normalizarCorrecao,

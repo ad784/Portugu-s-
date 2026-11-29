@@ -3,7 +3,7 @@ import PageFrame from "../components/layout/PageFrame.jsx";
 import legal from "../../../shared/legal.json";
 export default function ConsentPage() {
   const returnPath = () =>
-    ({ foto: "/foto", discursivas: "/discursivas" })[
+    ({ foto: "/foto" })[
       new URLSearchParams(window.location.search).get("retorno")
     ] || "/nova";
   const [documents, setDocuments] = useState(legal);

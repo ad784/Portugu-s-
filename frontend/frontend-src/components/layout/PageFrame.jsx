@@ -11,8 +11,6 @@ const protectedPages = new Set([
   "evolucao",
   "questoes",
   "perfil",
-  "discursivas",
-  "historico-tecnico",
 ]);
 
 export default function PageFrame({
@@ -100,7 +98,7 @@ export default function PageFrame({
         window.location.replace("/");
         return;
       }
-      if (["nova", "foto", "discursivas"].includes(name)) {
+      if (["nova", "foto"].includes(name)) {
         const response = await window.portuguesSession.request("/api/termos");
         const receipt = await response.json();
         if (!response.ok)
@@ -197,11 +195,22 @@ export default function PageFrame({
         >
           {children}
         </div>
-        <div className="legal-links">
-          <a href="/termos">Termos de uso</a>
-          <a href="/privacidade">Privacidade</a>
-          <a href="/contato">Contato</a>
-        </div>
+        {useShell ? (
+          <footer className="app-footer">
+            <p>Escrever melhor é um caminho. Cada versão conta.</p>
+            <nav aria-label="Links do rodapé">
+              <a href="/contato">Fale com a gente</a>
+              <a href="/termos">Termos</a>
+              <a href="/privacidade">Privacidade</a>
+            </nav>
+          </footer>
+        ) : (
+          <div className="legal-links">
+            <a href="/termos">Termos de uso</a>
+            <a href="/privacidade">Privacidade</a>
+            <a href="/contato">Contato</a>
+          </div>
+        )}
       </div>
     </div>
   );

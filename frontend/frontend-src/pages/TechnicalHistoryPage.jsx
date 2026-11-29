@@ -13,7 +13,7 @@ export default function TechnicalHistoryPage() {
   return (
     <PageFrame
       name="historico-tecnico"
-      title="Histórico técnico | Português+"
+      title="Histórico de concursos | Português+"
       bodyClass="technical-page"
     >
       <History />
@@ -22,8 +22,7 @@ export default function TechnicalHistoryPage() {
 }
 function History() {
   const session = useTechnicalSession();
-  const [mode, setMode] = useState(""),
-    [page, setPage] = useState(0),
+  const [page, setPage] = useState(0),
     [data, setData] = useState(null),
     [error, setError] = useState(""),
     [pending, setPending] = useState([]),
@@ -33,8 +32,12 @@ function History() {
     let active = true;
     setData(null);
     setError("");
-    setPending(readTechnicalStorage(TECHNICAL_PENDING, []));
-    technicalRequest(`/historico?page=${page}&mode=${mode}`, session.owner)
+    setPending(
+      readTechnicalStorage(TECHNICAL_PENDING, []).filter(
+        (item) => item.record?.mode === "concurso",
+      ),
+    );
+    technicalRequest(`/historico?page=${page}`, session.owner)
       .then((result) => {
         if (active) setData(result);
       })
@@ -44,15 +47,15 @@ function History() {
     return () => {
       active = false;
     };
-  }, [session.ready, session.owner, session.locked, page, mode, retry]);
+  }, [session.ready, session.owner, session.locked, page, retry]);
   return (
     <main className="technical-main">
       <header className="technical-heading">
         <div>
           <span className="eyebrow">SEU PERCURSO</span>
-          <h1>Histórico técnico</h1>
+          <h1>Histórico de concursos</h1>
           <p>
-            Reabra suas respostas de ENADE e concursos e continue a revisão.
+            Reabra suas respostas de concursos e continue a revisão.
           </p>
         </div>
         <a href="/discursivas" className="primary-action">
@@ -81,20 +84,6 @@ function History() {
           ))}
         </section>
       )}
-      <label className="technical-filter">
-        Modalidade
-        <select
-          value={mode}
-          onChange={(e) => {
-            setMode(e.target.value);
-            setPage(0);
-          }}
-        >
-          <option value="">Todas</option>
-          <option value="concurso">Concursos públicos</option>
-          <option value="enade">ENADE</option>
-        </select>
-      </label>
       {!data && !error && <p role="status">Carregando avaliações…</p>}
       {data && (
         <>
@@ -108,7 +97,7 @@ function History() {
               <article key={record.id}>
                 <div>
                   <span className="eyebrow">
-                    {record.mode === "enade" ? "ENADE" : "CONCURSO PÚBLICO"}
+                    CONCURSO PÚBLICO
                   </span>
                   <h2>{record.area}</h2>
                   <p>

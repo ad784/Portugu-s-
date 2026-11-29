@@ -2,10 +2,6 @@ import { lazy, Suspense } from "react";
 import { Navigate, useLocation } from "react-router";
 
 const pages = {
-  discursivas: lazy(() => import("../pages/TechnicalPage.jsx")),
-  concursos: lazy(() => import("../pages/TechnicalPage.jsx")),
-  enade: lazy(() => import("../pages/TechnicalPage.jsx")),
-  "historico-tecnico": lazy(() => import("../pages/TechnicalHistoryPage.jsx")),
   "confirmar-email": lazy(() => import("../pages/VerifyEmailPage.jsx")),
   contato: lazy(() => import("../pages/ContactPage.jsx")),
   aceite: lazy(() => import("../pages/ConsentPage.jsx")),

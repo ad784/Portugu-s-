@@ -1,6 +1,4 @@
 export const scriptsByPage = {
-  discursivas: [() => import("./services/auth.js")],
-  "historico-tecnico": [() => import("./services/auth.js")],
   questoes: [
     () => import("./services/auth.js"),
     () => import("./scripts/navigation.js"),

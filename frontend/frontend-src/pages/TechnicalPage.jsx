@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import PageFrame from "../components/layout/PageFrame.jsx";
-import { SidebarIcon } from "../components/layout/AppSidebar.jsx";
 import TechnicalReport from "../components/TechnicalReport.jsx";
 import useTechnicalSession from "../hooks/useTechnicalSession.js";
 import {
@@ -19,7 +18,7 @@ export default function TechnicalPage() {
   return (
     <PageFrame
       name="discursivas"
-      title="ENADE e concursos | Português+"
+      title="Treino para concursos | Português+"
       bodyClass="technical-page"
     >
       <TechnicalWorkspace />
@@ -45,7 +44,7 @@ function TechnicalWorkspace() {
     let active = true;
     (async () => {
       const material = await technicalRequest("/config", session.owner);
-      const mode = location.pathname.includes("enade") ? "enade" : "concurso";
+      const mode = "concurso";
       let value = restoreTechnicalDraft(
         readTechnicalStorage(TECHNICAL_DRAFTS, {})[mode],
         material,
@@ -60,7 +59,9 @@ function TechnicalWorkspace() {
         );
       else if (query.get("pendente"))
         result = readTechnicalStorage(TECHNICAL_PENDING, []).find(
-          (item) => item.record.evaluation_hash === query.get("pendente"),
+          (item) =>
+            item.record.mode === "concurso" &&
+            item.record.evaluation_hash === query.get("pendente"),
         );
       if (result && query.has("revisar"))
         value = restoreTechnicalDraft(
@@ -96,16 +97,6 @@ function TechnicalWorkspace() {
   }, [draft, session.ready, session.locked]);
   const update = (key, value) =>
     setDraft((current) => ({ ...current, [key]: value }));
-  function changeMode(mode) {
-    setDraft(
-      restoreTechnicalDraft(
-        readTechnicalStorage(TECHNICAL_DRAFTS, {})[mode],
-        config,
-        mode,
-      ),
-    );
-    setError("");
-  }
   function changeType(taskType) {
     setDraft((current) => ({
       ...current,
@@ -200,44 +191,12 @@ function TechnicalWorkspace() {
             <fieldset disabled={busy || session.locked}>
               <legend>Seu treino</legend>
               <div className="technical-fields">
-                <div
-                  className="technical-mode-picker"
-                  role="group"
-                  aria-label="Modalidade de treino"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={draft.mode === "concurso"}
-                    onClick={() => changeMode("concurso")}
-                  >
-                    <span aria-hidden="true">
-                      <SidebarIcon name="folder" />
-                    </span>
-                    <strong>Concurso público</strong>
-                    <small>Redação ou questão técnica</small>
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={draft.mode === "enade"}
-                    onClick={() => changeMode("enade")}
-                  >
-                    <span aria-hidden="true">
-                      <SidebarIcon name="book" />
-                    </span>
-                    <strong>ENADE</strong>
-                    <small>Questões do seu curso</small>
-                  </button>
-                </div>
                 <label>
-                  {draft.mode === "enade" ? "Curso ou área" : "Cargo ou área"}
+                  Cargo ou área
                   <input
                     required
                     maxLength={160}
-                    placeholder={
-                      draft.mode === "enade"
-                        ? "Ex.: Administração"
-                        : "Ex.: Analista administrativo"
-                    }
+                    placeholder="Ex.: Analista administrativo"
                     value={draft.area}
                     onChange={(e) => update("area", e.target.value)}
                   />
@@ -246,13 +205,10 @@ function TechnicalWorkspace() {
                   Formato
                   <select
                     value={draft.taskType}
-                    disabled={draft.mode === "enade"}
                     onChange={(e) => changeType(e.target.value)}
                   >
-                    <option value="questao">Questão discursiva</option>
-                    {draft.mode !== "enade" && (
-                      <option value="redacao">Redação dissertativa</option>
-                    )}
+                  <option value="questao">Questão discursiva</option>
+                  <option value="redacao">Redação dissertativa</option>
                   </select>
                 </label>
               </div>
@@ -297,13 +253,6 @@ function TechnicalWorkspace() {
                       enunciado.
                     </p>
                   )}
-                  <a
-                    href={config.officialEnadeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Consultar provas e padrões de resposta do ENADE no Inep
-                  </a>
                 </details>
                 <label>
                   Enunciado ou tema

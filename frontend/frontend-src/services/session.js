@@ -195,9 +195,7 @@ async function request(url, options = {}) {
     );
   if (response.status === 428) {
     window.location.assign(
-      String(url).startsWith("/api/discursivas")
-        ? "/aceite?retorno=discursivas"
-        : "/aceite",
+      "/aceite",
     );
     throw new Error("Confirme os termos para continuar.");
   }

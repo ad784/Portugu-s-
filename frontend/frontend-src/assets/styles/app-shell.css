@@ -1,20 +1,24 @@
 .app-shell {
-  --sidebar-size: 244px;
+  --sidebar-size: 220px;
   min-height: 100vh;
+  background: #f4f8f5;
 }
 .app-shell .site-footer {
+  display: none;
   box-sizing: border-box;
   width: calc(100% - 40px);
   max-width: none;
   margin-inline: auto;
 }
 .app-shell.app-shell-collapsed {
-  --sidebar-size: 80px;
+  --sidebar-size: 72px;
 }
 .app-shell .app-content {
   margin-left: var(--sidebar-size);
   min-width: 0;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   transition: margin-left 0.18s ease;
 }
 .app-shell .app-sidebar {
@@ -212,6 +216,22 @@
   box-sizing: border-box;
   margin: 32px auto 50px;
 }
+.app-shell .app-content > .app-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 22px;
+  width: calc(100% - 40px);
+  margin: auto auto 0;
+  padding: 20px 0 24px;
+  border-top: 1px solid #dce8df;
+  color: #71827a;
+  font-size: 13px;
+}
+.app-footer p { margin: 0; }
+.app-footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+.app-footer nav a { color: #527467; text-decoration: none; }
+.app-footer nav a:hover { color: #176c59; text-decoration: underline; }
 .app-shell .app-content main.policy-main {
   max-width: 1200px;
 }
@@ -354,13 +374,20 @@
 }
 @media (max-width: 1150px) and (min-width: 901px) {
   .app-shell {
-    --sidebar-size: 244px;
+    --sidebar-size: 224px;
   }
   .app-shell.app-shell-collapsed {
     --sidebar-size: 76px;
   }
   .app-shell .app-content main {
     width: calc(100% - 32px);
+  }
+  .app-shell .app-content > .app-footer {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 9px;
+    width: calc(100% - 36px);
+    text-align: center;
   }
   .app-shell .app-sidebar-nav a {
     font-size: 16px;
@@ -371,6 +398,13 @@
   .app-shell,
   .app-shell.app-shell-collapsed {
     --sidebar-size: 244px;
+  }
+  .app-shell .app-content > .app-footer {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 9px;
+    width: calc(100% - 36px);
+    text-align: center;
   }
   .app-shell .app-content {
     margin-left: 0;

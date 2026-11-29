@@ -30,7 +30,7 @@ export default function TechnicalReport({ response, onReview, onRetry, busy }) {
           <span className="eyebrow">DEVOLUTIVA POR CRITÉRIO</span>
           <h2>Sua avaliação está pronta.</h2>
           <p>
-            {record.mode === "enade" ? "ENADE" : "Concurso público"} ·{" "}
+            Concurso público ·{" "}
             {record.area}
           </p>
         </div>

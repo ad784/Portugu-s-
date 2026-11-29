@@ -64,15 +64,6 @@ app.use("/api/termos", createLegalRouter({ requireSupabaseUser }));
 app.use("/api", createEssayRouter({ requireSupabaseUser, requireAdmin }));
 app.use("/api/perfil", createProfileRouter({ requireSupabaseUser }));
 app.use(
-  "/api/discursivas",
-  require("./routes/technical-writing").createTechnicalRouter({
-    requireSupabaseUser,
-    requireCorrectionUser,
-    apiKey: groqApiKey,
-    model: process.env.GROQ_MODEL,
-  }),
-);
-app.use(
   "/api/questoes",
   require("./routes/exercises").createExerciseRouter({ requireSupabaseUser }),
 );
@@ -123,14 +114,6 @@ const publicPages = [
   "/evolucao.html",
   "/questoes",
   "/questoes.html",
-  "/discursivas",
-  "/discursivas.html",
-  "/concursos",
-  "/enade",
-  "/historico-tecnico",
-  "/historico-tecnico.html",
-  "/concursos.html",
-  "/enade.html",
   "/perfil",
   "/perfil.html",
   "/recuperar",

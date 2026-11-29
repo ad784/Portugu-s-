@@ -14,7 +14,7 @@ export const dateLabel = (value) =>
 export function defaultTechnicalDraft(
   config,
   mode = "concurso",
-  taskType = mode === "enade" ? "questao" : "redacao",
+  taskType = "redacao",
 ) {
   const profile = config.profiles.find(
     (item) => item.mode === mode && item.taskType === taskType,
@@ -41,8 +41,7 @@ export function restoreTechnicalDraft(value, config, mode) {
   if (
     !value ||
     value.mode !== mode ||
-    !["questao", "redacao"].includes(value.taskType) ||
-    (mode === "enade" && value.taskType !== "questao")
+    !["questao", "redacao"].includes(value.taskType)
   )
     return draft;
   for (const [key, limit] of Object.entries({
@@ -114,9 +113,7 @@ export async function technicalRequest(path, owner, body) {
 export function technicalReportText(record) {
   const result = record.result;
   return [
-    record.mode === "enade"
-      ? "ENADE — avaliação de estudo"
-      : "Concurso público — avaliação de estudo",
+    "Concurso público — avaliação de estudo",
     `Área: ${record.area}`,
     `Nota estimada: ${numberLabel(result.score)} / ${numberLabel(result.maxScore)}`,
     result.referenceBased
