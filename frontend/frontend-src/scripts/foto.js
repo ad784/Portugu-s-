@@ -332,6 +332,10 @@ async function salvarFoto() {
       throw new Error(data.erro || "Não foi possível corrigir a foto.");
 
     window.userStorage.setItem("resultado", data.resultado);
+    window.userStorage.setItem("resultado-tema-original", tema);
+    const transcript = data.resultado.match(/(?:^|\n)Redação:\s*\n([\s\S]*)$/i)?.[1]?.trim();
+    if (transcript) window.userStorage.setItem("resultado-texto-original", transcript);
+    else window.userStorage.removeItem("resultado-texto-original");
     if (data.aviso) {
       console.warn(
         "A redação por foto não foi sincronizada com o histórico:",

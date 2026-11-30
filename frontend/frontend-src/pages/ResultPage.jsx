@@ -97,6 +97,16 @@ export default function ResultPage() {
           </div>{" "}
           <div id="competency-cards" className="competency-cards"></div>{" "}
         </section>{" "}
+        <section id="learning-summary" className="learning-summary" hidden aria-live="polite">
+          <div>
+            <span className="learning-label">UM PONTO FORTE</span>
+            <p id="learning-strength"></p>
+          </div>
+          <div>
+            <span className="learning-label">PRÓXIMO PASSO</span>
+            <p id="learning-next-step"></p>
+          </div>
+        </section>
         <section
           id="handwriting-card"
           className="report-card"
@@ -112,7 +122,29 @@ export default function ResultPage() {
           <strong id="handwriting-score" className="competency-score"></strong>
           <p id="handwriting-comment"></p>
         </section>
-        <section className="report-card" aria-labelledby="report-heading">
+        <section id="revision-workspace" className="report-card revision-workspace" aria-labelledby="revision-heading" hidden>
+          <div className="report-heading">
+            <div>
+              <h2 id="revision-heading">Agora é sua vez de revisar</h2>
+              <p>Escolha um foco, leia a pergunta e faça uma nova versão com suas palavras. A revisão não altera a nota da correção.</p>
+            </div>
+          </div>
+          <label className="revision-focus-label" htmlFor="revision-focus">O que você quer melhorar?</label>
+          <select id="revision-focus"></select>
+          <p id="revision-question" className="revision-question"></p>
+          <label className="revision-focus-label" htmlFor="revision-text">Sua nova versão</label>
+          <textarea id="revision-text" rows="12" maxLength="20000" placeholder="Reescreva sua redação aplicando o foco escolhido."></textarea>
+          <div className="revision-actions">
+            <span id="revision-status" role="status">Rascunho salvo neste dispositivo.</span>
+            <button id="compare-revision" className="secondary-action" type="button">Comparar versões</button>
+          </div>
+          <div id="revision-comparison" className="revision-comparison" hidden>
+            <article><h3>Primeira versão</h3><p id="revision-original"></p></article>
+            <article><h3>Sua revisão</h3><p id="revision-updated"></p></article>
+          </div>
+        </section>
+        <details className="report-card full-report" aria-labelledby="report-heading">
+          <summary><span id="report-heading">Ver devolutiva completa</span><small>Consulte as observações detalhadas da avaliação</small></summary>
           {" "}
           <div className="report-heading">
             {" "}
@@ -128,10 +160,10 @@ export default function ResultPage() {
             <span>{"✦ Feedback personalizado"}</span>{" "}
           </div>{" "}
           <pre id="resultado"></pre>{" "}
-        </section>{" "}
+        </details>{" "}
         <div className="result-actions">
-          <a href="/questoes" className="secondary-action">
-            Treinar uma parte do texto
+          <a id="start-revision" className="secondary-action" href="/nova?revisar=1">
+            Continuar revisão no editor
           </a>{" "}
           <button id="write-new-essay" className="primary-action" type="button">
             {"Escrever nova redação "}

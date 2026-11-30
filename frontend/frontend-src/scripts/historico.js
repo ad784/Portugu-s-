@@ -76,6 +76,10 @@ function renderHistory(redacoes, visible = 50) {
     article.append(score, content, view);
     view.addEventListener("click", () => {
       window.userStorage.setItem("resultado", item.resultado);
+      window.userStorage.setItem("resultado-tema-original", item.tema || "");
+      if (typeof item.conteudo === "string" && item.conteudo)
+        window.userStorage.setItem("resultado-texto-original", item.conteudo);
+      else window.userStorage.removeItem("resultado-texto-original");
       window.userStorage.removeItem("resultado-aviso");
       if (!window.portuguesSession.presentResult?.(item.resultado))
         window.location.href = "/resultado";

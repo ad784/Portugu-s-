@@ -1015,6 +1015,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .result-main .report-card { padding: clamp(24px, 1.8vw, 42px); }
 .result-main #resultado { max-height: 62vh; padding: clamp(20px, 1.5vw, 36px); font-size: clamp(17px, 1.05vw, 27px) !important; line-height: 1.75; }
 
+/* Resumo curto e revisão ativa na devolutiva da redação. */
+.learning-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+.learning-summary[hidden], .revision-workspace[hidden] { display: none; }
+.learning-summary > div { padding: 18px 20px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.learning-label { color: var(--brand-dark); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.learning-summary p { margin-top: 7px; color: var(--ink); font-size: 14px; line-height: 1.55; }
+.revision-workspace { margin-top: 20px; }
+.revision-focus-label { display: block; margin: 18px 0 7px; color: var(--ink); font-size: 13px; font-weight: 700; }
+#revision-focus, #revision-text { width: 100%; border: 1px solid #cddbd5; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+#revision-focus { min-height: 45px; padding: 10px 12px; }
+.revision-question { margin-top: 12px; padding: 13px 15px; border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; background: #f1f7f4; color: #405b55; font-size: 14px; line-height: 1.55; }
+#revision-text { min-height: 240px; padding: 14px; line-height: 1.7; resize: vertical; }
+.revision-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+#revision-status { color: var(--muted); font-size: 12px; }
+.revision-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.revision-comparison[hidden] { display: none; }
+.revision-comparison article { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: #fbfdfc; }
+.revision-comparison h3 { margin-bottom: 9px; color: var(--brand-dark); font-size: 14px; }
+.revision-comparison p { color: var(--ink); font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.competency-detail { margin-top: 10px; }
+.competency-detail summary { color: var(--brand-dark); font-size: 12px; font-weight: 700; cursor: pointer; }
+.competency-detail .competency-comment { margin-top: 8px; }
+.full-report { margin-top: 20px; }
+.full-report > summary { display: grid; gap: 5px; color: var(--brand-dark); font-size: 17px; font-weight: 800; cursor: pointer; }
+.full-report > summary small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.full-report[open] > summary { margin-bottom: 20px; }
+.full-report[open] .report-heading { margin-bottom: 14px; }
+@media (max-width: 600px) {
+  .learning-summary, .revision-comparison { grid-template-columns: 1fr; }
+  .revision-actions { align-items: stretch; flex-direction: column; }
+  .revision-actions button { width: 100%; }
+}
+
 @media (max-width: 600px) {
   .result-main .score-card { gap: 14px; padding: 20px; }
   .result-main .score-card #nota { font-size: clamp(64px, 18vw, 100px) !important; }
@@ -1182,6 +1215,15 @@ button:disabled { cursor: not-allowed; opacity: .65; }
 .support-arguments li strong { color: #125c4c; }
 .support-arguments li p { margin: 6px 0 0; line-height: 1.7; }
 .support-guidance { font-size: 13px; line-height: 1.6; color: #526f69; }
+.revision-competencies { margin: 0 0 24px; padding: 16px; border: 1px solid #cfe2d9; border-radius: 12px; background: #fff; }
+.revision-competencies[hidden] { display: none; }
+.revision-competencies > h2 { margin: 0 0 6px; color: var(--brand-dark); font-size: 17px; line-height: 1.35; }
+.revision-competencies > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.revision-competency { padding: 10px 0; border-top: 1px solid #e3ece7; }
+.revision-competency summary { color: var(--brand-dark); font-size: 13px; font-weight: 800; cursor: pointer; }
+.revision-competency > strong { display: block; margin-top: 9px; color: var(--ink); font-size: 12px; }
+.revision-competency > p { margin: 5px 0 0; color: #52665f; font-size: 12px; line-height: 1.55; }
+.revision-competency-empty { margin: 0; color: #52665f; font-size: 12px; line-height: 1.55; }
 /* Give the reading panel space without narrowing the writing area on phones. */
 @media (min-width: 981px) {
   .editor-layout { grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 440px); gap: 24px; }

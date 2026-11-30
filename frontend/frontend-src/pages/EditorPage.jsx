@@ -335,6 +335,11 @@ export default function EditorPage() {
           </section>{" "}
           <aside className="tips-panel" id="dicas" aria-live="polite">
             {" "}
+            <section id="revision-competencies" className="revision-competencies" hidden aria-labelledby="revision-competencies-title">
+              <h2 id="revision-competencies-title">Sua avaliação anterior</h2>
+              <p>Abra uma competência para consultar a nota e a observação enquanto revisa.</p>
+              <div id="revision-competency-list"></div>
+            </section>
             <div className="tips-title">
               <span aria-hidden="true">{"📚"}</span>
               <div>

@@ -322,7 +322,28 @@ function restaurarRascunho() {
   const redacao = document.getElementById("redacao");
   if (!redacao) return;
   try {
-    const draft = JSON.parse(window.userStorage.getItem(DRAFT_KEY) || "null");
+    let draft = JSON.parse(window.userStorage.getItem(DRAFT_KEY) || "null");
+    if (new URLSearchParams(location.search).get("revisar") === "1") {
+      const report = window.userStorage.getItem("resultado") || "";
+      const reportEssay = report.match(/(?:^|\n)Redação:\s*\n([\s\S]*)$/i)?.[1]?.trim() || "";
+      const reportKey = report.split("").reduce(
+        (hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619),
+        2166136261,
+      ) >>> 0;
+      let savedRevision = {};
+      try {
+        savedRevision = JSON.parse(
+          window.userStorage.getItem(`revisao-redacao-${reportKey.toString(16)}`) || "{}",
+        );
+      } catch {
+        savedRevision = {};
+      }
+      draft = {
+        texto: savedRevision.text || draft?.texto || window.userStorage.getItem("resultado-texto-original") || reportEssay,
+        tema: window.userStorage.getItem("resultado-tema-original") || draft?.tema || "",
+      };
+      window.userStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    }
     if (!draft) return;
     redacao.value = typeof draft.texto === "string" ? draft.texto : "";
     const tema = document.getElementById("tema-enem");
@@ -348,6 +369,91 @@ function restaurarRascunho() {
 
 document.addEventListener("DOMContentLoaded", () => {
   restaurarRascunho();
+  if (new URLSearchParams(location.search).get("revisar") === "1") {
+    const heading = document.querySelector(".editor-heading h1");
+    const description = document.querySelector(".editor-heading p");
+    if (heading) heading.textContent = "Revise sua redação";
+    if (description)
+      description.textContent =
+        "Seu texto anterior está no editor. Faça os ajustes que considerar importantes e peça uma nova avaliação quando terminar.";
+    const panel = document.getElementById("revision-competencies");
+    const list = document.getElementById("revision-competency-list");
+    if (panel && list) {
+      let storedCompetencies = [];
+      try {
+        storedCompetencies = JSON.parse(
+          window.userStorage.getItem("revisao-competencias") || "[]",
+        );
+      } catch {
+        storedCompetencies = [];
+      }
+      const report = window.userStorage.getItem("resultado") || "";
+      const foldHeading = (value) =>
+        value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+      const reportLines = report.split(/\r?\n/);
+      const competencyStart = reportLines.findIndex(
+        (line) => foldHeading(line.trim()) === "competencias:",
+      );
+      const competencyEnd = reportLines.findIndex(
+        (line, index) =>
+          index > competencyStart &&
+          /^(erros|sugestoes|redacao)\s*:$/.test(foldHeading(line.trim())),
+      );
+      const competencyLines =
+        competencyStart < 0
+          ? []
+          : reportLines.slice(
+              competencyStart + 1,
+              competencyEnd < 0 ? undefined : competencyEnd,
+            );
+      const names = [
+        "Domínio da escrita formal",
+        "Compreensão do tema e repertório",
+        "Seleção e organização dos argumentos",
+        "Coesão e articulação das ideias",
+        "Proposta de intervenção",
+      ];
+      const reportCompetencies = competencyLines.flatMap((line) => {
+        const match = line.match(/^\s*(?:C)?([1-5])\s*:\s*(\d{1,3})(?:\s*-\s*(.*))?\s*$/i);
+        if (!match) return [];
+        const number = Number(match[1]);
+        return [{
+          number,
+          score: Math.max(0, Math.min(200, Number(match[2]))),
+          name: names[number - 1],
+          comment: match[3] || "",
+        }];
+      });
+      const competencies = reportCompetencies.length
+        ? reportCompetencies
+        : Array.isArray(storedCompetencies)
+          ? storedCompetencies
+          : [];
+      if (competencies.length) {
+        window.userStorage.setItem("revisao-competencias", JSON.stringify(competencies));
+        list.replaceChildren(
+          ...competencies.map((item) => {
+            const details = document.createElement("details");
+            details.className = "revision-competency";
+            const summary = document.createElement("summary");
+            summary.textContent = `Competência ${item.number} · ${item.score}/200`;
+            const name = document.createElement("strong");
+            name.textContent = item.name;
+            const comment = document.createElement("p");
+            comment.textContent = item.comment || "Sem observação registrada para esta competência.";
+            details.append(summary, name, comment);
+            return details;
+          }),
+        );
+      } else {
+        const message = document.createElement("p");
+        message.className = "revision-competency-empty";
+        message.textContent = "Não há notas por competência registradas nesta avaliação.";
+        list.replaceChildren(message);
+      }
+      panel.hidden = false;
+    }
+  }
   if (new URLSearchParams(location.search).get("senha") === "alterada")
     showMessage(
       "login-message",
@@ -550,6 +656,8 @@ async function corrigir() {
       throw new Error(dados.erro || "Não foi possível corrigir a redação.");
 
     window.userStorage.setItem("resultado", dados.resultado);
+    window.userStorage.setItem("resultado-texto-original", texto);
+    window.userStorage.setItem("resultado-tema-original", tema);
     completedDraft = { texto, tema };
     salvarRascunho();
     if (dados.aviso) {
@@ -759,11 +867,143 @@ window.addEventListener("load", () => {
           const comment = document.createElement("p");
           comment.className = "competency-comment";
           comment.textContent = comments[index];
-          card.append(comment);
+          const details = document.createElement("details");
+          details.className = "competency-detail";
+          const summary = document.createElement("summary");
+          summary.textContent = "Ver observação";
+          details.append(summary, comment);
+          card.append(details);
         }
         cards.append(card);
       }
       document.getElementById("competency-breakdown").hidden = false;
+
+      const ranked = scores
+        .map((score, index) => ({ score, index }))
+        .filter((item) => Number.isFinite(item.score));
+      const strongest = [...ranked].sort((a, b) => b.score - a.score)[0];
+      const next = [...ranked].sort((a, b) => a.score - b.score)[0];
+      const summary = document.getElementById("learning-summary");
+      if (summary && strongest && next) {
+        document.getElementById("learning-strength").textContent =
+          `Competência ${strongest.index + 1} · ${names[strongest.index]} (${strongest.score}/200).`;
+        const nextComment = comments[next.index] || names[next.index];
+        document.getElementById("learning-next-step").textContent =
+          `Competência ${next.index + 1} · ${nextComment.length > 180 ? `${nextComment.slice(0, 177)}…` : nextComment}`;
+        summary.hidden = false;
+      }
+
+      const workspace = document.getElementById("revision-workspace");
+      if (workspace) {
+        const focus = document.getElementById("revision-focus");
+        const questions = [
+          "Que regra de escrita formal você pode aplicar para deixar este trecho mais claro?",
+          "Que repertório ou exemplo ajuda a responder diretamente ao tema?",
+          "Qual evidência concreta sustenta seu argumento principal?",
+          "Como uma conexão entre estas ideias pode tornar o raciocínio mais fluido?",
+          "Quem realizará a ação proposta, como ela será feita e com qual objetivo?",
+        ];
+        ranked.forEach(({ index }) => {
+          const option = document.createElement("option");
+          option.value = String(index);
+          option.textContent = `Competência ${index + 1} · ${names[index]}`;
+          focus.append(option);
+        });
+        const preferred = Number.isFinite(next?.index) ? next.index : ranked[0]?.index;
+        if (Number.isFinite(preferred)) focus.value = String(preferred);
+        if (ranked.some(({ index }) => String(index) === String(saved.focus)))
+          focus.value = String(saved.focus);
+        const reportEssay = resultado.match(/(?:^|\n)Redação:\s*\n([\s\S]*)$/i)?.[1]?.trim() || "";
+        const original = window.userStorage.getItem("resultado-texto-original") || reportEssay;
+        if (original && !window.userStorage.getItem("resultado-texto-original"))
+          window.userStorage.setItem("resultado-texto-original", original);
+        const revision = document.getElementById("revision-text");
+        const reportKey = resultado.split("").reduce(
+          (hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619),
+          2166136261,
+        ) >>> 0;
+        const revisionKey = `revisao-redacao-${reportKey.toString(16)}`;
+        const saved = (() => {
+          try { return JSON.parse(window.userStorage.getItem(revisionKey) || "{}"); }
+          catch { return {}; }
+        })();
+        revision.value = saved.text || original;
+        const question = document.getElementById("revision-question");
+        const updateQuestion = () => {
+          const index = Number(focus.value);
+          question.textContent = questions[index] || "Que mudança deixaria seu texto mais claro e convincente?";
+          const comment = comments[index];
+          if (comment) question.textContent += ` Observação da avaliação: ${comment}`;
+        };
+        focus.addEventListener("change", updateQuestion);
+        updateQuestion();
+        revision.addEventListener("input", () => {
+          window.userStorage.setItem(revisionKey, JSON.stringify({
+            text: revision.value,
+            focus: focus.value,
+            updatedAt: new Date().toISOString(),
+          }));
+          document.getElementById("revision-status").textContent = "Rascunho salvo neste dispositivo.";
+          document.getElementById("revision-comparison").hidden = true;
+        });
+        focus.addEventListener("change", () => {
+          const current = (() => {
+            try { return JSON.parse(window.userStorage.getItem(revisionKey) || "{}"); }
+            catch { return {}; }
+          })();
+          window.userStorage.setItem(revisionKey, JSON.stringify({ ...current, focus: focus.value }));
+        });
+        document.getElementById("compare-revision").addEventListener("click", () => {
+          document.getElementById("revision-original").textContent = original || "A versão original não está disponível para esta avaliação.";
+          document.getElementById("revision-updated").textContent = revision.value || "Escreva sua revisão acima para comparar as versões.";
+          document.getElementById("revision-comparison").hidden = false;
+        });
+        workspace.hidden = false;
+        document.getElementById("start-revision")?.addEventListener("click", () => {
+          const revisedText = revision.value.trim() || original.trim();
+          window.userStorage.setItem(
+            "rascunho-redacao-v1",
+            JSON.stringify({
+              texto: revisedText,
+              tema: window.userStorage.getItem("resultado-tema-original") || "",
+            }),
+          );
+          window.userStorage.setItem(
+            "revisao-competencias",
+            JSON.stringify(
+              scores
+                .map((score, index) => ({
+                  number: index + 1,
+                  score,
+                  name: names[index],
+                  comment: comments[index],
+                }))
+                .filter((item) => Number.isFinite(item.score)),
+            ),
+          );
+        });
+      }
+    }
+    if (scores.some(Number.isFinite)) {
+      window.userStorage.setItem(
+        "revisao-competencias",
+        JSON.stringify(
+          scores
+            .map((score, index) => ({
+              number: index + 1,
+              score,
+              name: [
+                "Domínio da escrita formal",
+                "Compreensão do tema e repertório",
+                "Seleção e organização dos argumentos",
+                "Coesão e articulação das ideias",
+                "Proposta de intervenção",
+              ][index],
+              comment: comments[index],
+            }))
+            .filter((item) => Number.isFinite(item.score)),
+        ),
+      );
     }
   }
 });
