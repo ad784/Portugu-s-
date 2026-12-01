@@ -91,6 +91,7 @@ async function main() {
       : [];
     let practiceSaveFailures = process.argv.includes("--questions") ? 1 : 0;
     let practiceHistoryFailures = 0;
+    let resultExampleCalls = 0;
     let guest = false;
     let sequence = 0,
       currentRoute = "/",
@@ -218,6 +219,26 @@ async function main() {
               evaluation_hash: "a".repeat(64),
             },
           };
+        } else if (url.pathname === "/api/revisao-exemplo") {
+          resultExampleCalls++;
+          const input = JSON.parse(request.postData);
+          body =
+            resultExampleCalls === 1
+              ? {
+                  erro: "Não foi possível preparar o exemplo agora. Sua avaliação foi mantida.",
+                }
+              : {
+                  example: {
+                    description:
+                      "Comece explicando os argumentos e detalhando a execução da proposta. Preserve a clareza da escrita apontada na avaliação.",
+                    changes: [
+                      "Explicação da relação entre a dificuldade de acesso e a necessidade de orientação.",
+                    ],
+                    improvedEssay:
+                      input.original +
+                      "\n\nAssim, a orientação presencial ajuda os moradores a concluir as solicitações, ampliando o acesso aos serviços.",
+                  },
+                };
         } else if (url.pathname === "/api/questoes") body = publicCatalog();
         else if (url.pathname === "/api/questoes/conferir")
           body = checkAnswer(JSON.parse(request.postData));
@@ -288,6 +309,19 @@ async function main() {
         { urlPattern: "https://*.supabase.co/*" },
       ],
     });
+    if (process.argv.includes("--results")) {
+      await require("./results-check.cjs")({
+        call,
+        setRoute: (value) => {
+          currentRoute = value;
+        },
+        exceptions: () => exceptions,
+        reportDir,
+        userId: user.id,
+        exampleCalls: () => resultExampleCalls,
+      });
+      return;
+    }
     if (process.argv.includes("--technical")) {
       await require("./technical-check.cjs")({
         call,

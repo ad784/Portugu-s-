@@ -23,6 +23,10 @@ O navegador acessa somente a API da aplicação. `services/auth.js` inicializa a
 
 Depois desta atualização, é necessário entrar novamente: os tokens salvos pela versão antiga são removidos do armazenamento JavaScript. Os rascunhos de cada conta são preservados. Links de confirmação e recuperação com fragmentos continuam aceitos; a aplicação entrega suas credenciais à API e as retira do histórico do navegador.
 
+## Resultado da redação
+
+Os cartões da página `/resultado` mostram a nota de cada competência. O estudante clica em "Ver comentário" para abrir as observações, os trechos e as orientações de revisão. Não há uma seção separada de acertos registrados. A descrição personalizada e o exemplo de versão melhorada ficam em uma área própria. A geração do exemplo é opcional, chama a API e preserva a nota e o texto original. A revisão escrita pelo estudante permanece separada do exemplo e pode ser comparada com a versão inicial.
+
 ## Página Questões
 
 O mapa das 20 questões usa cinco colunas com larguras limitadas e botões sem o preenchimento global, evitando a sobreposição dos números.

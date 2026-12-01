@@ -67,6 +67,14 @@ app.use(
   "/api/questoes",
   require("./routes/exercises").createExerciseRouter({ requireSupabaseUser }),
 );
+app.post(
+  "/api/revisao-exemplo",
+  requireCorrectionUser,
+  require("./controllers/revision-example").createRevisionHandler({
+    apiKey: groqApiKey,
+    model: process.env.GROQ_MODEL,
+  }),
+);
 app.use(
   createTextCorrectionRouter({
     requireSupabaseUser: requireCorrectionUser,

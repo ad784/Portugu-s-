@@ -1,5 +1,11 @@
 # Backend
 
+## Exemplo de revisão no resultado
+
+`POST /api/revisao-exemplo` prepara uma descrição personalizada, uma lista de mudanças e um exemplo de reescrita a partir de `original`, `report` e `theme`. Exige a sessão e o consentimento de IA existentes e usa os limites compartilhados. A geração só ocorre quando o estudante solicita o exemplo; repetições idênticas usam cache separado por conta. Essa rota não executa a correção ENEM, não atribui nota e não altera o relatório ou o registro da redação. O exemplo é material de estudo e suas referências precisam ser conferidas.
+
+Validação: `node --test tests/result-presentation.test.js tests/revision-example.test.js tests/editor-draft.test.js` e, com localhost:3000 ativo, `node scripts/browser-smoke.cjs --results`. O teste de navegador usa serviços simulados para conferir ordem dos comentários, evidências, preservação de notas, recuperação de falha e reabertura do exemplo.
+
 ## Respostas discursivas de ENADE e concursos
 
 `/api/discursivas` usa autenticação por cookies e mantém o acesso ao Supabase na API. Rotas: `GET /config`, `GET /historico?page=0&mode=enade`, `GET /historico/:id` e `POST /corrigir`. Apenas a correção exige o consentimento de IA atual; a leitura do histórico requer autenticação. O limite de correções é compartilhado com as outras modalidades.

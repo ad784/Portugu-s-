@@ -26,7 +26,9 @@ test("leaving a completed essay does not recreate its draft, while later edits a
     setTimeout,
   };
   vm.runInNewContext(
-    fs.readFileSync("frontend/frontend-src/scripts/script.js", "utf8"),
+    fs
+      .readFileSync("frontend/frontend-src/scripts/script.js", "utf8")
+      .replace(/^import[\s\S]*?;\r?\n/gm, ""),
     context,
   );
   vm.runInNewContext(

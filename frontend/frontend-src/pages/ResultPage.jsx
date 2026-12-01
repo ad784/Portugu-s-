@@ -1,4 +1,5 @@
 import PageFrame from "../components/layout/PageFrame.jsx";
+import "../assets/styles/result.css";
 
 export default function ResultPage() {
   return (
@@ -90,22 +91,101 @@ export default function ResultPage() {
               </h2>
               <p>
                 {
-                  "Veja os pontos fortes e o que pode desenvolver em cada parte da matriz ENEM."
+                  "Clique em Ver comentário para abrir as observações e orientações de cada competência."
                 }
               </p>
             </div>
           </div>{" "}
           <div id="competency-cards" className="competency-cards"></div>{" "}
         </section>{" "}
-        <section id="learning-summary" className="learning-summary" hidden aria-live="polite">
-          <div>
-            <span className="learning-label">UM PONTO FORTE</span>
-            <p id="learning-strength"></p>
-          </div>
+        <section
+          id="learning-summary"
+          className="learning-summary"
+          hidden
+          aria-live="polite"
+        >
           <div>
             <span className="learning-label">PRÓXIMO PASSO</span>
             <p id="learning-next-step"></p>
           </div>
+          <div>
+            <span className="learning-label">SEU MELHOR RESULTADO</span>
+            <p id="learning-strength"></p>
+          </div>
+        </section>
+        <section
+          id="personalized-feedback"
+          className="report-card personalized-feedback"
+          aria-labelledby="personalized-heading"
+          hidden
+        >
+          <div className="report-heading">
+            <div>
+              <span className="eyebrow">DA AVALIAÇÃO PARA A PRÁTICA</span>
+              <h2 id="personalized-heading">
+                Um caminho para melhorar seu texto
+              </h2>
+              <p id="personalized-description"></p>
+            </div>
+          </div>
+          <details className="result-feedback-notes">
+            <summary>Erros e sugestões registrados na avaliação</summary>
+            <h3>Erros apontados</h3>
+            <ul id="personalized-errors"></ul>
+            <h3>Sugestões para revisar</h3>
+            <ul id="personalized-suggestions"></ul>
+          </details>
+          <details
+            id="revision-example-panel"
+            className="revision-example-panel"
+          >
+            <summary>
+              <span>Veja um exemplo de redação melhorada</span>
+              <small>A partir do seu texto e dos comentários recebidos</small>
+            </summary>
+            <div className="revision-example-body">
+              <p>
+                Um exemplo de reescrita para entender como aplicar as sugestões.
+                Sua redação original e sua nota continuam preservadas.
+              </p>
+              <button
+                id="generate-revision-example"
+                className="primary-action"
+                type="button"
+              >
+                Preparar exemplo personalizado
+              </button>
+              <p
+                id="revision-example-status"
+                className="result-example-status"
+                role="status"
+                aria-live="polite"
+              ></p>
+              <div id="revision-example-result" hidden>
+                <h3>O que mudou nesta versão</h3>
+                <ul id="revision-example-changes"></ul>
+                <div className="revision-example-heading">
+                  <h3>Exemplo de versão melhorada</h3>
+                  <button
+                    id="copy-revision-example"
+                    className="secondary-action"
+                    type="button"
+                  >
+                    Copiar exemplo
+                  </button>
+                </div>
+                <div
+                  id="revision-example-text"
+                  className="revision-example-text"
+                ></div>
+                <p className="result-example-note">
+                  Exemplo gerado por IA para estudo, sem nova avaliação ou
+                  garantia de nota. Confira as referências e use sua própria voz
+                  na revisão.
+                </p>
+              </div>
+            </div>
+          </details>
         </section>
         <section
           id="handwriting-card"
@@ -122,35 +202,73 @@ export default function ResultPage() {
           <strong id="handwriting-score" className="competency-score"></strong>
           <p id="handwriting-comment"></p>
         </section>
-        <section id="revision-workspace" className="report-card revision-workspace" aria-labelledby="revision-heading" hidden>
+        <details
+          id="revision-workspace"
+          className="report-card revision-workspace"
+          aria-labelledby="revision-heading"
+          hidden
+        >
+          <summary id="revision-heading">
+            Quero escrever minha própria revisão
+          </summary>
           <div className="report-heading">
             <div>
-              <h2 id="revision-heading">Agora é sua vez de revisar</h2>
-              <p>Escolha um foco, leia a pergunta e faça uma nova versão com suas palavras. A revisão não altera a nota da correção.</p>
+              <p>
+                Escolha um foco, leia a pergunta e faça uma nova versão com suas
+                palavras. A revisão não altera a nota da correção.
+              </p>
             </div>
           </div>
-          <label className="revision-focus-label" htmlFor="revision-focus">O que você quer melhorar?</label>
+          <label className="revision-focus-label" htmlFor="revision-focus">
+            O que você quer melhorar?
+          </label>
           <select id="revision-focus"></select>
           <p id="revision-question" className="revision-question"></p>
-          <label className="revision-focus-label" htmlFor="revision-text">Sua nova versão</label>
-          <textarea id="revision-text" rows="12" maxLength="20000" placeholder="Reescreva sua redação aplicando o foco escolhido."></textarea>
+          <label className="revision-focus-label" htmlFor="revision-text">
+            Sua nova versão
+          </label>
+          <textarea
+            id="revision-text"
+            rows="12"
+            maxLength="20000"
+            placeholder="Reescreva sua redação aplicando o foco escolhido."
+          ></textarea>
           <div className="revision-actions">
-            <span id="revision-status" role="status">Rascunho salvo neste dispositivo.</span>
-            <button id="compare-revision" className="secondary-action" type="button">Comparar versões</button>
+            <span id="revision-status" role="status">
+              Rascunho salvo neste dispositivo.
+            </span>
+            <button
+              id="compare-revision"
+              className="secondary-action"
+              type="button"
+            >
+              Comparar versões
+            </button>
           </div>
           <div id="revision-comparison" className="revision-comparison" hidden>
-            <article><h3>Primeira versão</h3><p id="revision-original"></p></article>
-            <article><h3>Sua revisão</h3><p id="revision-updated"></p></article>
+            <article>
+              <h3>Primeira versão</h3>
+              <p id="revision-original"></p>
+            </article>
+            <article>
+              <h3>Sua revisão</h3>
+              <p id="revision-updated"></p>
+            </article>
           </div>
-        </section>
-        <details className="report-card full-report" aria-labelledby="report-heading">
-          <summary><span id="report-heading">Ver devolutiva completa</span><small>Consulte as observações detalhadas da avaliação</small></summary>
-          {" "}
+        </details>
+        <details
+          className="report-card full-report"
+          aria-labelledby="report-heading"
+        >
+          <summary>
+            <span id="report-heading">Ver devolutiva completa</span>
+            <small>Consulte as observações detalhadas da avaliação</small>
+          </summary>{" "}
           <div className="report-heading">
             {" "}
             <div>
               {" "}
-              <h2 id="report-heading">{"Análise da sua redação"}</h2>{" "}
+              <h2>{"Análise da sua redação"}</h2>{" "}
               <p>
                 {
                   "Leia a devolutiva completa e use as sugestões para revisar sua próxima versão."
@@ -162,7 +280,11 @@ export default function ResultPage() {
           <pre id="resultado"></pre>{" "}
         </details>{" "}
         <div className="result-actions">
-          <a id="start-revision" className="secondary-action" href="/nova?revisar=1">
+          <a
+            id="start-revision"
+            className="secondary-action"
+            href="/nova?revisar=1"
+          >
             Continuar revisão no editor
           </a>{" "}
           <button id="write-new-essay" className="primary-action" type="button">
