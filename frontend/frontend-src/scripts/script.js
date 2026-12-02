@@ -1,3 +1,8 @@
+import {
+  parseResultReport,
+  renderCompetencyCards,
+} from "../services/result-presentation.mjs";
+import { setupPersonalizedFeedback } from "./result-feedback.js";
 const argumentosDeApoio = {
   2016: [
     [
@@ -325,22 +330,35 @@ function restaurarRascunho() {
     let draft = JSON.parse(window.userStorage.getItem(DRAFT_KEY) || "null");
     if (new URLSearchParams(location.search).get("revisar") === "1") {
       const report = window.userStorage.getItem("resultado") || "";
-      const reportEssay = report.match(/(?:^|\n)Redação:\s*\n([\s\S]*)$/i)?.[1]?.trim() || "";
-      const reportKey = report.split("").reduce(
-        (hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619),
-        2166136261,
-      ) >>> 0;
+      const reportEssay =
+        report.match(/(?:^|\n)Redação:\s*\n([\s\S]*)$/i)?.[1]?.trim() || "";
+      const reportKey =
+        report
+          .split("")
+          .reduce(
+            (hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619),
+            2166136261,
+          ) >>> 0;
       let savedRevision = {};
       try {
         savedRevision = JSON.parse(
-          window.userStorage.getItem(`revisao-redacao-${reportKey.toString(16)}`) || "{}",
+          window.userStorage.getItem(
+            `revisao-redacao-${reportKey.toString(16)}`,
+          ) || "{}",
         );
       } catch {
         savedRevision = {};
       }
       draft = {
-        texto: savedRevision.text || draft?.texto || window.userStorage.getItem("resultado-texto-original") || reportEssay,
-        tema: window.userStorage.getItem("resultado-tema-original") || draft?.tema || "",
+        texto:
+          savedRevision.text ||
+          draft?.texto ||
+          window.userStorage.getItem("resultado-texto-original") ||
+          reportEssay,
+        tema:
+          window.userStorage.getItem("resultado-tema-original") ||
+          draft?.tema ||
+          "",
       };
       window.userStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     }
@@ -389,7 +407,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const report = window.userStorage.getItem("resultado") || "";
       const foldHeading = (value) =>
-        value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+        value
+          .normalize("NFD")
+          .replace(/\p{Diacritic}/gu, "")
+          .toLowerCase();
       const reportLines = report.split(/\r?\n/);
       const competencyStart = reportLines.findIndex(
         (line) => foldHeading(line.trim()) === "competencias:",
@@ -414,15 +435,19 @@ document.addEventListener("DOMContentLoaded", () => {
         "Proposta de intervenção",
       ];
       const reportCompetencies = competencyLines.flatMap((line) => {
-        const match = line.match(/^\s*(?:C)?([1-5])\s*:\s*(\d{1,3})(?:\s*-\s*(.*))?\s*$/i);
+        const match = line.match(
+          /^\s*(?:C)?([1-5])\s*:\s*(\d{1,3})(?:\s*-\s*(.*))?\s*$/i,
+        );
         if (!match) return [];
         const number = Number(match[1]);
-        return [{
-          number,
-          score: Math.max(0, Math.min(200, Number(match[2]))),
-          name: names[number - 1],
-          comment: match[3] || "",
-        }];
+        return [
+          {
+            number,
+            score: Math.max(0, Math.min(200, Number(match[2]))),
+            name: names[number - 1],
+            comment: match[3] || "",
+          },
+        ];
       });
       const competencies = reportCompetencies.length
         ? reportCompetencies
@@ -430,7 +455,10 @@ document.addEventListener("DOMContentLoaded", () => {
           ? storedCompetencies
           : [];
       if (competencies.length) {
-        window.userStorage.setItem("revisao-competencias", JSON.stringify(competencies));
+        window.userStorage.setItem(
+          "revisao-competencias",
+          JSON.stringify(competencies),
+        );
         list.replaceChildren(
           ...competencies.map((item) => {
             const details = document.createElement("details");
@@ -440,7 +468,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const name = document.createElement("strong");
             name.textContent = item.name;
             const comment = document.createElement("p");
-            comment.textContent = item.comment || "Sem observação registrada para esta competência.";
+            comment.textContent =
+              item.comment ||
+              "Sem observação registrada para esta competência.";
             details.append(summary, name, comment);
             return details;
           }),
@@ -448,7 +478,8 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         const message = document.createElement("p");
         message.className = "revision-competency-empty";
-        message.textContent = "Não há notas por competência registradas nesta avaliação.";
+        message.textContent =
+          "Não há notas por competência registradas nesta avaliação.";
         list.replaceChildren(message);
       }
       panel.hidden = false;
@@ -807,34 +838,12 @@ window.addEventListener("load", () => {
         handwriting[2];
       handwritingCard.hidden = false;
     }
-    const reportLines = resultado.split(/\r?\n/);
-    const competencyStart = reportLines.findIndex((line) =>
-      /^competencias\s*:$/.test(fold(line.trim())),
-    );
-    const competencyEnd = reportLines.findIndex(
-      (line, index) =>
-        index > competencyStart &&
-        /^(erros|sugestoes|redacao)\s*:$/.test(fold(line.trim())),
-    );
-    const competencySection =
-      competencyStart < 0
-        ? ""
-        : reportLines
-            .slice(
-              competencyStart + 1,
-              competencyEnd < 0 ? undefined : competencyEnd,
-            )
-            .join("\n");
-    const scores = Array(5).fill(null);
-    const comments = Array(5).fill("");
-    for (const line of competencySection.split(/\r?\n/)) {
-      const item = line.match(
-        /^\s*(?:C)?([1-5])\s*:\s*(\d{1,3})(?:\s*-\s*(.*))?\s*$/i,
-      );
-      if (!item) continue;
-      const index = Number(item[1]) - 1;
-      scores[index] = Math.max(0, Math.min(200, Number(item[2])));
-      comments[index] = item[3] || "";
+    const parsedReport = parseResultReport(resultado);
+    const scores = Array(5).fill(null),
+      comments = Array(5).fill("");
+    for (const item of parsedReport.competencies) {
+      scores[item.number - 1] = item.score;
+      comments[item.number - 1] = item.comment;
     }
     if (scores.some(Number.isFinite)) {
       const names = [
@@ -845,37 +854,8 @@ window.addEventListener("load", () => {
         "Proposta de intervenção",
       ];
       const cards = document.getElementById("competency-cards");
-      for (let index = 0; index < scores.length; index += 1) {
-        if (!Number.isFinite(scores[index])) continue;
-        const card = document.createElement("article");
-        card.className = "competency-card";
-        const title = document.createElement("h3");
-        title.textContent = `Competência ${index + 1}`;
-        const name = document.createElement("p");
-        name.className = "competency-name";
-        name.textContent = names[index];
-        const score = document.createElement("strong");
-        score.className = "competency-score";
-        score.textContent = `${scores[index]} / 200`;
-        const track = document.createElement("div");
-        track.className = "competency-track";
-        const fill = document.createElement("span");
-        fill.style.width = `${scores[index] / 2}%`;
-        track.append(fill);
-        card.append(title, name, score, track);
-        if (comments[index]) {
-          const comment = document.createElement("p");
-          comment.className = "competency-comment";
-          comment.textContent = comments[index];
-          const details = document.createElement("details");
-          details.className = "competency-detail";
-          const summary = document.createElement("summary");
-          summary.textContent = "Ver observação";
-          details.append(summary, comment);
-          card.append(details);
-        }
-        cards.append(card);
-      }
+      renderCompetencyCards(cards, parsedReport.competencies);
+      setupPersonalizedFeedback(resultado, parsedReport);
       document.getElementById("competency-breakdown").hidden = false;
 
       const ranked = scores
@@ -909,79 +889,114 @@ window.addEventListener("load", () => {
           option.textContent = `Competência ${index + 1} · ${names[index]}`;
           focus.append(option);
         });
-        const preferred = Number.isFinite(next?.index) ? next.index : ranked[0]?.index;
+        const preferred = Number.isFinite(next?.index)
+          ? next.index
+          : ranked[0]?.index;
         if (Number.isFinite(preferred)) focus.value = String(preferred);
-        if (ranked.some(({ index }) => String(index) === String(saved.focus)))
-          focus.value = String(saved.focus);
-        const reportEssay = resultado.match(/(?:^|\n)Redação:\s*\n([\s\S]*)$/i)?.[1]?.trim() || "";
-        const original = window.userStorage.getItem("resultado-texto-original") || reportEssay;
+        const reportEssay =
+          resultado.match(/(?:^|\n)Redação:\s*\n([\s\S]*)$/i)?.[1]?.trim() ||
+          "";
+        const original =
+          window.userStorage.getItem("resultado-texto-original") || reportEssay;
         if (original && !window.userStorage.getItem("resultado-texto-original"))
           window.userStorage.setItem("resultado-texto-original", original);
         const revision = document.getElementById("revision-text");
-        const reportKey = resultado.split("").reduce(
-          (hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619),
-          2166136261,
-        ) >>> 0;
+        const reportKey =
+          resultado
+            .split("")
+            .reduce(
+              (hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619),
+              2166136261,
+            ) >>> 0;
         const revisionKey = `revisao-redacao-${reportKey.toString(16)}`;
         const saved = (() => {
-          try { return JSON.parse(window.userStorage.getItem(revisionKey) || "{}"); }
-          catch { return {}; }
+          try {
+            return JSON.parse(window.userStorage.getItem(revisionKey) || "{}");
+          } catch {
+            return {};
+          }
         })();
+        if (ranked.some(({ index }) => String(index) === String(saved.focus)))
+          focus.value = String(saved.focus);
         revision.value = saved.text || original;
         const question = document.getElementById("revision-question");
         const updateQuestion = () => {
           const index = Number(focus.value);
-          question.textContent = questions[index] || "Que mudança deixaria seu texto mais claro e convincente?";
+          question.textContent =
+            questions[index] ||
+            "Que mudança deixaria seu texto mais claro e convincente?";
           const comment = comments[index];
-          if (comment) question.textContent += ` Observação da avaliação: ${comment}`;
+          if (comment)
+            question.textContent += ` Observação da avaliação: ${comment}`;
         };
         focus.addEventListener("change", updateQuestion);
         updateQuestion();
         revision.addEventListener("input", () => {
-          window.userStorage.setItem(revisionKey, JSON.stringify({
-            text: revision.value,
-            focus: focus.value,
-            updatedAt: new Date().toISOString(),
-          }));
-          document.getElementById("revision-status").textContent = "Rascunho salvo neste dispositivo.";
+          window.userStorage.setItem(
+            revisionKey,
+            JSON.stringify({
+              text: revision.value,
+              focus: focus.value,
+              updatedAt: new Date().toISOString(),
+            }),
+          );
+          document.getElementById("revision-status").textContent =
+            "Rascunho salvo neste dispositivo.";
           document.getElementById("revision-comparison").hidden = true;
         });
         focus.addEventListener("change", () => {
           const current = (() => {
-            try { return JSON.parse(window.userStorage.getItem(revisionKey) || "{}"); }
-            catch { return {}; }
+            try {
+              return JSON.parse(
+                window.userStorage.getItem(revisionKey) || "{}",
+              );
+            } catch {
+              return {};
+            }
           })();
-          window.userStorage.setItem(revisionKey, JSON.stringify({ ...current, focus: focus.value }));
+          window.userStorage.setItem(
+            revisionKey,
+            JSON.stringify({ ...current, focus: focus.value }),
+          );
         });
-        document.getElementById("compare-revision").addEventListener("click", () => {
-          document.getElementById("revision-original").textContent = original || "A versão original não está disponível para esta avaliação.";
-          document.getElementById("revision-updated").textContent = revision.value || "Escreva sua revisão acima para comparar as versões.";
-          document.getElementById("revision-comparison").hidden = false;
-        });
+        document
+          .getElementById("compare-revision")
+          .addEventListener("click", () => {
+            document.getElementById("revision-original").textContent =
+              original ||
+              "A versão original não está disponível para esta avaliação.";
+            document.getElementById("revision-updated").textContent =
+              revision.value ||
+              "Escreva sua revisão acima para comparar as versões.";
+            document.getElementById("revision-comparison").hidden = false;
+          });
         workspace.hidden = false;
-        document.getElementById("start-revision")?.addEventListener("click", () => {
-          const revisedText = revision.value.trim() || original.trim();
-          window.userStorage.setItem(
-            "rascunho-redacao-v1",
-            JSON.stringify({
-              texto: revisedText,
-              tema: window.userStorage.getItem("resultado-tema-original") || "",
-            }),
-          );
-          window.userStorage.setItem(
-            "revisao-competencias",
-            JSON.stringify(
-              scores
-                .map((score, index) => ({
-                  number: index + 1,
-                  score,
-                  name: names[index],
-                  comment: comments[index],
-                }))
-                .filter((item) => Number.isFinite(item.score)),
-            ),
-          );
-        });
+        document
+          .getElementById("start-revision")
+          ?.addEventListener("click", () => {
+            const revisedText = revision.value.trim() || original.trim();
+            window.userStorage.setItem(
+              "rascunho-redacao-v1",
+              JSON.stringify({
+                texto: revisedText,
+                tema:
+                  window.userStorage.getItem("resultado-tema-original") || "",
+              }),
+            );
+            window.userStorage.setItem(
+              "revisao-competencias",
+              JSON.stringify(
+                scores
+                  .map((score, index) => ({
+                    number: index + 1,
+                    score,
+                    name: names[index],
+                    comment: comments[index],
+                  }))
+                  .filter((item) => Number.isFinite(item.score)),
+              ),
+            );
+          });
       }
     }
     if (scores.some(Number.isFinite)) {
