@@ -2,6 +2,8 @@ require("./config/env");
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const swaggerUi = require("swagger-ui-express");
+const openApiDocument = require("../openapi.json");
 
 function getGroqApiKey() {
   return process.env.GROQ_API_KEY?.trim() || "";
@@ -59,6 +61,7 @@ const { saveCorrection } = require("./services/essay-storage");
 const { createEssayRouter } = require("./routes/essays");
 const { createProfileRouter } = require("./routes/profile");
 const { createTextCorrectionRouter } = require("./routes/text-correction");
+const { createTechnicalRouter } = require("./routes/technical-writing");
 
 app.use("/api/termos", createLegalRouter({ requireSupabaseUser }));
 app.use("/api", createEssayRouter({ requireSupabaseUser, requireAdmin }));
@@ -66,6 +69,15 @@ app.use("/api/perfil", createProfileRouter({ requireSupabaseUser }));
 app.use(
   "/api/questoes",
   require("./routes/exercises").createExerciseRouter({ requireSupabaseUser }),
+);
+app.use(
+  "/api/discursivas",
+  createTechnicalRouter({
+    requireSupabaseUser,
+    requireCorrectionUser,
+    apiKey: groqApiKey,
+    model: process.env.GROQ_MODEL,
+  }),
 );
 app.post(
   "/api/revisao-exemplo",
@@ -90,6 +102,24 @@ app.use(
     saveCorrection,
     apiKey: groqApiKey,
     model: process.env.GROQ_VISION_MODEL,
+  }),
+);
+app.get("/api/openapi.json", (_req, res) => res.json(openApiDocument));
+app.use(
+  "/api/docs",
+  swaggerUi.serve,
+  swaggerUi.setup(openApiDocument, {
+    customSiteTitle: "Português+ API",
+    swaggerOptions: {
+      persistAuthorization: true,
+      requestInterceptor: (request) => {
+        if (!/^(GET|HEAD|OPTIONS)$/i.test(request.method || "GET")) {
+          request.headers = request.headers || {};
+          request.headers["X-Portugues-Request"] = "1";
+        }
+        return request;
+      },
+    },
   }),
 );
 app.use("/api", (_req, res) =>

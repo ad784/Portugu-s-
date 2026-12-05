@@ -123,6 +123,8 @@ A imagem é validada no servidor e pode ser enviada ao bucket privado `redacoes`
 
 ## API do backend
 
+A especificação OpenAPI e a interface Swagger UI estão disponíveis em `/api/openapi.json` e `/api/docs`. A interface permite autenticar usando a sessão da aplicação; chamadas que alteram dados enviam o cabeçalho `X-Portugues-Request` exigido pelo servidor. Para clientes externos, autentique com o cookie HttpOnly da sessão ou um Bearer token e envie esse cabeçalho nas chamadas mutáveis autenticadas.
+
 As rotas Express são separadas por domínio em `backend/backend-src/routes/`. Rotas, autenticação, serviços de IA e migrações Supabase ficam dentro de `backend/`.
 
 | Método e rota | Função |
