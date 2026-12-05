@@ -184,6 +184,7 @@ async function analyzePhoto({
   image,
   apiKey,
   model = "qwen/qwen3.8-27b",
+  textModel = model,
   tema = "",
   fetchImpl = fetch,
 }) {
@@ -194,6 +195,7 @@ async function analyzePhoto({
     image,
     apiKey,
     model,
+    textModel,
     tema,
     fetchImpl,
     mime,

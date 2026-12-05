@@ -5,6 +5,7 @@ async function analyzeSplitPhoto({
   image,
   apiKey,
   model,
+  textModel = model,
   tema,
   fetchImpl,
   mime,
@@ -22,7 +23,10 @@ async function analyzeSplitPhoto({
       body: JSON.stringify({
         model,
         temperature: 0,
-        max_completion_tokens: 1000,
+        // A redação transcrita, os dados de caligrafia e o JSON podem passar
+        // facilmente de 1.000 tokens. Um limite maior evita truncar fotos
+        // de redações completas antes da avaliação do texto.
+        max_completion_tokens: 3000,
         ...(model.startsWith("qwen/")
           ? { reasoning_effort: "none", reasoning_format: "hidden" }
           : {}),
@@ -82,7 +86,7 @@ async function analyzeSplitPhoto({
   const evaluate = require("./text-evaluation").createTextEvaluator({
     apiKey,
     fetchImpl,
-    model,
+    model: textModel,
     parseJsonObject: controller.parseJsonObject,
     isCompleteCorrection: controller.isCompleteCorrection,
     normalizarCorrecao: controller.normalizarCorrecao,

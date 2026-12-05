@@ -99,6 +99,7 @@ function createPhotoController({
               image,
               apiKey,
               model: effectiveModel,
+              textModel,
               tema: tema.trim(),
               googleApiKey,
               userId: req.supabaseUser.id,
